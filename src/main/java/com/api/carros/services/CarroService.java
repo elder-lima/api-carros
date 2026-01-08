@@ -11,6 +11,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +22,7 @@ public class CarroService {
     @Autowired
     private CarroRepository repository;
 
+    @Transactional(readOnly = true) // transação somente leitura
     public List<CarroResponseDTO> findAll() {
         return repository.findAll().stream().map(obj -> {
             CarroResponseDTO dtoSaida = new CarroResponseDTO();
@@ -29,14 +31,15 @@ public class CarroService {
         }).toList();
     }
 
+    @Transactional(readOnly = true)
     public CarroResponseDTO findById(UUID id) {
-
         Carro carro = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
         CarroResponseDTO dto = new CarroResponseDTO();
         BeanUtils.copyProperties(carro, dto);
         return dto;
     }
 
+    @Transactional // transação normal
     public CarroResponseDTO insert(CarroRequestDTO obj) {
         if (repository.existsByPlaca(obj.placa())) {
             throw new ConflictException("Placa já cadastrada");
@@ -56,6 +59,7 @@ public class CarroService {
         }
     }
 
+    @Transactional
     public CarroResponseDTO update(UUID id, CarroRequestDTO obj) {
         try {
             Carro carro = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException(id));
@@ -72,6 +76,7 @@ public class CarroService {
         }
     }
 
+    @Transactional
     public void delete(UUID id) {
         if (!repository.existsById(id)) {
             throw new ResourceNotFoundException(id);

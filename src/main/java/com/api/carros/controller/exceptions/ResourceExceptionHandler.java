@@ -3,6 +3,7 @@ package com.api.carros.controller.exceptions;
 import com.api.carros.services.exceptions.ConflictException;
 import com.api.carros.services.exceptions.DatabaseException;
 import com.api.carros.services.exceptions.ResourceNotFoundException;
+import com.api.carros.services.exceptions.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.boot.context.properties.bind.validation.ValidationErrors;
 import org.springframework.http.HttpStatus;
@@ -14,14 +15,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.time.Instant;
 
+// Tratador Global de exceções, qualquer exceção lançada em qualquer controller da aplicação pode ser interceptada aqui.
 @ControllerAdvice
 public class ResourceExceptionHandler {
 
+    // Recurso não encontrado
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<StandardError> resourceNotFound(ResourceNotFoundException e, HttpServletRequest request) {
-        String error = "Recurso não encontrado.";
-        HttpStatus status = HttpStatus.NOT_FOUND;
-        StandardError err = new StandardError(Instant.now(), status.value(), error, e.getMessage(), request.getRequestURI());
+        String error = "Recurso não encontrado."; // Mensagem padrão para o cliente
+        HttpStatus status = HttpStatus.NOT_FOUND; // Status HTTP 404
+        StandardError err = new StandardError(Instant.now(), status.value(), error, e.getMessage(), request.getRequestURI()); // estrutura do erro
         return ResponseEntity.status(status).body(err);
     }
 
@@ -33,6 +36,7 @@ public class ResourceExceptionHandler {
         return ResponseEntity.status(status).body(err);
     }
 
+    // Tratando erros de validação (@Valid) – 400
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationError> validation(
             MethodArgumentNotValidException e,
@@ -45,18 +49,21 @@ public class ResourceExceptionHandler {
         err.setMessage("Invalid fields");
         err.setPath(request.getRequestURI());
 
-        for (FieldError f : e.getBindingResult().getFieldErrors()) {
+        // Percorre todos os campos inválidos, captura e adiciona na resposta de erro, no campo errors[]
+        for (FieldError f : e.getBindingResult() //relatório completo da validação
+                            .getFieldErrors()) {
             err.addError(f.getField(), f.getDefaultMessage());
         }
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(err);
     }
 
+    // Tratando ConflictException (409)
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<StandardError> conflict(
             ConflictException e, HttpServletRequest request) {
 
-        HttpStatus status = HttpStatus.CONFLICT;
+        HttpStatus status = HttpStatus.CONFLICT; // Retorna 409, semanticamente correto para duplicidade.
 
         StandardError err = new StandardError(
                 Instant.now(),
@@ -67,6 +74,12 @@ public class ResourceExceptionHandler {
         );
 
         return ResponseEntity.status(status).body(err);
+    }
+
+    // Tratando erro de Autorização (401)
+    @ExceptionHandler(UnauthorizedException.class)
+    public ResponseEntity<String> handleUnauthorized(UnauthorizedException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
     }
 
 }
