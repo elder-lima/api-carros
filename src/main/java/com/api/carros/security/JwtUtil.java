@@ -10,7 +10,7 @@ import java.util.Date;
 
 public class JwtUtil {
 
-    // Chave secreta, usada para assinar e validar o token. Quem tem essa chave consegue validar o token, se a aplicação  reiniciar a chave muda e tokens antigos expiram automaticamente
+    // Chave secreta, usada para assinar e validar o token. Quem tem essa chave consegue validar o token, se a aplicação reiniciar a chave muda e tokens antigos expiram automaticamente.
     private static final Key key = Keys.secretKeyFor(SignatureAlgorithm.HS256);
     private static final long EXPIRATION_TIME = 86400000;
 
@@ -34,11 +34,11 @@ public class JwtUtil {
     // Verificar se o token: Não está expirado, Não foi alterado, Foi assinado com a chave correta.
     public static boolean validateToken(String token) {
         try {
-            // Se não lançar exceção -> token válido.
+            // Se não lançar exceção o token é válido.
             Jwts.parserBuilder()
                     .setSigningKey(key)
                     .build()
-                    .parseClaimsJws(token);
+                    .parseClaimsJws(token); // interpreta o JWT, valida a assinatura e extrai os claims.
             return true;
         } catch (JwtException e) {
             // Qualquer problema:

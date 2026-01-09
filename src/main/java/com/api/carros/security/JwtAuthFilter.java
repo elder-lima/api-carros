@@ -30,7 +30,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String authHeader = request.getHeader("Authorization"); // Lendo o Header Authorization
 
         // Se NÃO existe token: O filtro não bloqueia, Apenas deixa a requisição seguir. O filtro NÃO decide autorização. Ele apenas tenta autenticar se houver token.
-        if (authHeader == null || !authHeader.startsWith("Bearer")) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
             return;
         }

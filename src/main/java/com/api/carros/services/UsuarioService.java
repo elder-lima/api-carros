@@ -49,7 +49,7 @@ public class UsuarioService {
             throw new UnauthorizedException("Credenciais inválidas"); // lança 401 UnauthorizedException
         }
 
-        // Geração do JWT, cria um JWT assinado
+        // Geração do JWT, cria um JWT assinado. o JWT precisa identificar quem é o usuário autenticado, O username vira o subject (sub) do token
         return JwtUtil.generateToken(usuario.getUsername());
     }
 
